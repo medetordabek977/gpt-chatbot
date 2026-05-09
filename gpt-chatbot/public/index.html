@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<title>GPT Chat Bot</title>
+
+<style>
+body {
+    margin: 0;
+    background: #0f172a;
+    font-family: Arial;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.chat {
+    width: 420px;
+    height: 600px;
+    background: #111827;
+    border-radius: 15px;
+    display: flex;
+    flex-direction: column;
+}
+
+.messages {
+    flex: 1;
+    padding: 10px;
+    overflow-y: auto;
+    color: white;
+}
+
+input {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    outline: none;
+}
+
+button {
+    padding: 12px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+.row {
+    display: flex;
+}
+
+.user {
+    text-align: right;
+    color: #38bdf8;
+    margin: 5px;
+}
+
+.bot {
+    text-align: left;
+    color: #34d399;
+    margin: 5px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="chat">
+    <div id="messages" class="messages"></div>
+
+    <div class="row">
+        <input id="input" placeholder="Сұрағыңды жаз...">
+        <button onclick="send()">Send</button>
+    </div>
+</div>
+
+<script>
+async function send() {
+    const input = document.getElementById("input");
+    const messages = document.getElementById("messages");
+
+    let text = input.value;
+    if (!text) return;
+
+    messages.innerHTML += `<div class="user">Сен: ${text}</div>`;
+    input.value = "";
+
+    const res = await fetch("/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: text })
+    });
+
+    const data = await res.json();
+
+    messages.innerHTML += `<div class="bot">GPT: ${data.reply}</div>`;
+    messages.scrollTop = messages.scrollHeight;
+}
+</script>
+
+</body>
+</html>
